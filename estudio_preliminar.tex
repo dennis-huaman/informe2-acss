@@ -1,0 +1,55 @@
+\subsection{Análisis del comparador}
+El LM311 se utilizó para obtener la señal de sincronismo a partir de la referencia senoidal de entrada (esta configuración se tomó directamente de los circuitos de aplicación que brindó el fabricante en el datasheet). En el esquema (ver figura \ref{fig:lm311}), el comparador se alimentó con $+\SI{10}{\volt}$ y $-\SI{10}{\volt}$, de modo que puede procesar una señal alterna centrada en cero sin necesidad de desplazar su nivel de continua. La salida es de colector abierto, por lo que requierió una resistencia de \textit{pull-up}; en este caso se emplea R1 para elevar la salida a $+\SI{10}{\volt}$ y generar una onda cuadrada apta para gobernar la conmutación.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figs/lm311.png}
+    \caption{Circuito LM311 para generación de sincronismo.}
+    \label{fig:lm311}
+\end{figure}
+
+
+\subsection{Análisis de los amplificadores operacionales}
+El TL081 se emplea en varias funciones dentro del rectificador síncrono. Una primera etapa actúa como seguidor de tensión para aislar la señal de entrada y evitar que la carga posterior altere la excitación (ver figura \ref{fig:seguidor_tension}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figs/opamp_seguidor.png}
+    \caption{Amplificador en modo seguidor de tensión para aislamiento.}
+    \label{fig:seguidor_tension}
+\end{figure}
+
+
+En la siguiente etapa, otro TL081 se configura como amplificador inversor con ganancia unitaria (ver figura \ref{fig:opamp_inversor}) para generar la señal en contrafase. Esta rama invertida es esencial para la rectificación síncrona, ya que el conmutador ADG419 selecciona entre la señal directa y la invertida según el estado de la señal de sincronismo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figs/opamp_inversor.png}
+    \caption{Amplificador inversor con ganancia unitaria para generar la señal en contrafase.}
+    \label{fig:opamp_inversor}
+\end{figure}
+
+
+Finalmente, otro TL081 implementa la etapa activa de filtrado a la salida (ver figura \ref{fig:opamp_filtro}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figs/opamp_filtro.png}
+    \caption{Etapa activa de filtrado a la salida.}
+    \label{fig:opamp_filtro}
+\end{figure}
+
+Todos estos amplificadores operan con alimentación simétrica de $\pm\SI{10}{\volt}$.
+
+\subsection{Análisis de los interruptores analógicos}
+El ADG419 constituye el núcleo de la rectificación síncrona, ya que selecciona, según la señal de control, la rama directa o la rama invertida procedente de las etapas con TL081. En el circuito mostrado (ver figura \ref{fig:adg419}), la parte analógica del conmutador trabaja entre $+\SI{10}{\volt}$ y $-\SI{10}{\volt}$, mientras que la alimentación lógica se fija en $+\SI{5}{\volt}$. Esta separación permitió manejar señales bipolares en los terminales analógicos sin renunciar a un control lógico de baja tensión.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figs/adg419.png}
+    \caption{Conmutador analógico ADG419.}
+    \label{fig:adg419}
+\end{figure}
+
+\subsection{Criterios de diseño inicial}
+Las resistencias y los condensadores fijaron la ganancia de las etapas inversoras y determinaron la constante de tiempo del filtro de salida. Por tanto, sus tolerancias repercutieron directamente en la simetría de la rectificación y en el rizado residual de la señal demodulada. Como criterio general de diseño, se adoptó una alimentación analógica simétrica de $\pm\SI{10}{\volt}$ (generada con una fuente de poder de laboratorio) y una alimentación lógica de $+\SI{5}{\volt}$ para el conmutador (generado a través de un circuito divisor de tensión), manteniendo separadas ambas referencias para evitar incompatibilidades de nivel.

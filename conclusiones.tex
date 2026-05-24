@@ -1,0 +1,13 @@
+\begin{enumerate}
+    \item La implementación realizada confirmó que la rectificación síncrona constituye una estrategia válida para recuperar la información de signo y magnitud de una señal alterna asociada a un sensor inductivo. En el sistema construido, el desfase de la señal emulada respecto de la referencia se tradujo en la polaridad de la salida, mientras que la amplitud de la señal del sensor determinó el valor absoluto de la tensión filtrada. Este resultado verifica el principio de funcionamiento previsto para la demodulación síncrona.
+
+    \item La emulación del LVDT mediante un generador de dos canales permitió validar el comportamiento global del acondicionador, pero introdujo una simplificación del problema físico con el fin de poder desarrollar la actividad del laboratorio.
+
+    \item La generación del sincronismo mediante el comparador LM311 resultó adecuada para detectar los cruces por cero de la referencia y gobernar la etapa de conmutación.
+
+    \item La obtención de las ramas directa e invertida mediante un seguidor de tensión y un amplificador inversor con TL081 permitió disponer de las dos señales necesarias para la conmutación síncrona con una estructura conceptualmente simple.
+
+    \item La etapa de rectificación con el ADG419 demostró una ventaja clara frente a una rectificación convencional por diodos, ya que permitió preservar la información de polaridad de la señal y operar con señales bipolares sin introducir una caída umbral fija.
+
+    \item El filtro activo paso bajo de segundo orden en topología Sallen-Key fue determinante para convertir la señal rectificada pulsante en una tensión de salida estable y directamente interpretable. La concordancia observada entre simulación y montaje experimental para distintos valores de $V_{pp}$ del sensor refuerza la validez del diseño adoptado.
+\end{enumerate}

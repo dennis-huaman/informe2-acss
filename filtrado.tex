@@ -1,0 +1,55 @@
+\subsection{Necesidad de la etapa de filtrado}
+La señal obtenida a la salida del rectificador síncrono no es una continua ideal, sino una forma de onda pulsante cuya componente media contiene la información útil del sensor emulado. Sobre esa componente media se superpone un rizado asociado tanto a la frecuencia de excitación como al proceso de conmutación del rectificador. Si esta señal se tomara directamente como salida final, el valor medido presentaría una variación periódica que dificultaría interpretar de manera estable la magnitud asociada al desplazamiento. La simulación (ver figura \ref{fig:simulacion_rectificador}) de la señal a la salida del recticador mostró claramente esta situación, con una señal que oscila alrededor de un valor medio pero con un rizado apreciable (señal en amarillo (salida del ADG419)).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{figs/simulacion_rectificador.png}
+    \caption{Simulación de la señal a la salida del rectificador síncrono, mostrando el rizado presente.}
+    \label{fig:simulacion_rectificador}
+\end{figure}
+
+Por esta razón se incorporó una etapa de filtrado paso bajo a la salida del rectificador (ver la implementación física en la figura \ref{fig:sallen_key_filtro_fisico}). Su función fue la de atenuar las componentes de alta frecuencia presentes en la señal rectificada y conservar únicamente la componente continua o de muy baja frecuencia. En este proyecto, el filtro debe además preservar el signo de la señal demodulada: cuando la señal del sensor está en fase con la referencia, la salida filtrada debe permanecer positiva; cuando está en contrafase, la salida filtrada debe ser negativa. De este modo, la etapa de filtrado no solo suaviza la señal, sino que permite obtener una tensión de salida directamente interpretable en términos de magnitud y signo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{figs/sallen_key_filtro.png}
+    \caption{Implementación física del filtro activo paso bajo tipo Sallen-Key.}
+    \label{fig:sallen_key_filtro_fisico}
+\end{figure}
+
+
+
+\subsection{Configuraciones analizadas}
+Desde el punto de vista funcional, se consideraron configuraciones paso alto y paso bajo. El filtro paso alto se descartó porque su efecto principal consiste en bloquear la componente continua y resaltar variaciones rápidas de la señal, lo cual resulta contrario al objetivo del rectificador síncrono, que es precisamente recuperar un nivel de continua proporcional a la señal del sensor. Por tanto, la opción adecuada para esta aplicación es un filtro paso bajo.
+
+También se valoró la diferencia entre realizar el filtrado con una estructura de primer orden o con una de segundo orden. Un filtro de primer orden presenta una implementación sencilla, pero ofrece una pendiente de atenuación reducida y obliga a utilizar frecuencias de corte muy bajas para suprimir de forma efectiva el rizado. En cambio, un filtro de segundo orden proporciona una atenuación más pronunciada de las componentes no deseadas y permite obtener una salida más estable sin degradar tanto la respuesta dinámica. Por este motivo se adoptó finalmente una topología activa de segundo orden.
+
+\subsection{Diseño adoptado}
+La topología implementada fue un filtro activo paso bajo de segundo orden tipo Sallen-Key con un TL081 en configuración no inversora. La imagen de referencia que se usó para los cálculos se muestra en la figura \ref{fig:sallen_key_teoria}, precisamente al caso paso bajo de esta celda, en el que $Z_1$ y $Z_3$ son resistivos y $Z_2$ y $Z_4$ son capacitivos. En el circuito realizado (ver figura \ref{fig:opamp_filtro}), esa correspondencia puede escribirse como $Z_1 = R6$, $Z_3 = R7$, $Z_2 = C1$ y $Z_4 = C2$, mientras que la ganancia del operacional viene fijada por la red $R10$--$R11$. Los valores empleados fueron $R6 = \SI{4.7}{\kilo\ohm}$, $R7 = \SI{10}{\kilo\ohm}$, $R8 = R9 = \SI{10}{\kilo\ohm}$ y $C1 = C2 = \SI{220}{\nano\farad}$.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1\textwidth]{figs/sallen_key_teoria.png}
+    \caption{Topología considerada para los cálculos del filtro activo paso bajo de segundo orden tipo Sallen-Key.}
+    \label{fig:sallen_key_teoria}
+\end{figure}
+
+La ganancia viene dada por:
+
+$$
+    K = 1 + \frac{R11}{R10} = 1 + \frac{\SI{10}{\kilo\ohm}}{\SI{10}{\kilo\ohm}} = 2
+$$
+
+La frecuencia natural de la topología queda determinada por:
+
+$$
+    \omega_0 = \frac{1}{\sqrt{R6\,R7\,C1\,C2}}, \qquad f_0 = \frac{\omega_0}{2\pi}
+$$
+
+Sustituyendo los valores del circuito:
+
+$$
+    f_0 = \frac{1}{2\pi\sqrt{(\SI{4.7}{\kilo\ohm})(\SI{10}{\kilo\ohm})(\SI{220}{\nano\farad})(\SI{220}{\nano\farad})}} \approx \SI{106}{\hertz}
+$$
+
+Experimentalmente, esta etapa permitió transformar la señal rectificada pulsante en una tensión mucho más estable. Cuando la señal del sensor se encontraba en fase con la referencia, la salida filtrada fue positiva; cuando estaba en contrafase, la salida filtrada pasó a ser negativa. Asimismo, al disminuir la amplitud de la señal del sensor emulado, también disminuyó el valor absoluto de la tensión de salida. Estos resultados confirman que el filtro suaviza la señal rectificada sin destruir la información de signo ni la relación entre amplitud de entrada y nivel de salida.

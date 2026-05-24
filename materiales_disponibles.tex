@@ -1,0 +1,11 @@
+Los elementos de partida definidos en la especificación del proyecto son los siguientes:
+
+\begin{itemize}
+    \item Comparador analógico LM311 \cite{ti_lm311}.
+    \item Interruptores analógicos ADG419 \cite{ad_adg419}.
+    \item Amplificadores operacionales TL081 \cite{st_tl081}.
+    \item Resistencias y condensadores para las etapas de amplificación y filtrado.
+    \item Entorno de diseño y simulación Orcad Capture CIS 2.17 con PSpice.
+\end{itemize}
+
+La selección de este material responde directamente a los bloques que exige el rectificador síncrono implementado. El LM311 se incluyó porque la obtención de una señal de sincronismo limpia condiciona toda la conmutación posterior; el ADG419 se incorporó porque la rectificación no se realizó con diodos, sino mediante conmutación controlada; y el TL081 se empleó porque permite construir las etapas de aislamiento, inversión y filtrado activo necesarias en el circuito. PSpice se utilizó para verificar el montaje y los niveles de señal, la relación de fase y las alimentaciones elegidas son coherentes con el funcionamiento esperado del sistema.

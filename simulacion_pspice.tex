@@ -1,0 +1,24 @@
+\subsection{Modelo implementado en PSpice}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{figs/schematic_pspice.png}
+    \caption{Esquema de simulación implementado en PSpice.}
+    \label{fig:schematic_pspice}
+\end{figure}
+
+
+\subsection{Resultados de simulación}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{figs/simulacion_pspice.png}
+    \caption{Resultados de la simulación implementada en PSpice.}
+    \label{fig:resultados_simulacion_pspice}
+\end{figure}
+
+
+\subsection{Discusión}
+Los resultados obtenidos en PSpice fueron coherentes con el comportamiento esperado del rectificador síncrono. En la simulación, al variar la amplitud de la señal que emula el sensor, también varió la magnitud de la tensión de salida tras el filtrado, manteniéndose la relación entre amplitud de entrada y nivel de salida. Este comportamiento coincidió con lo observado en la implementación física, donde se ensayaron distintos valores de $V_{pp}$ para la señal del sensor y se obtuvo una respuesta similar.
+
+La correspondencia entre simulación y montaje experimental confirmó que el sistema distingue correctamente la información asociada a la señal emulada y que la etapa de filtrado permite obtener una salida estable.

@@ -1,0 +1,63 @@
+\documentclass[12pt, a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{cite}        % o biblatex según prefieras
+\usepackage{siunitx}     % unidades SI en minúscula, obligatorio por rúbrica
+\usepackage{float}
+\usepackage{caption}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+\usepackage{svg}
+\usepackage{subcaption}
+
+\title{Proyecto 2 - Rectificador síncrono}
+\author{
+Renato Bedriñana Cárdenas,
+Dennis Huaman Yrigoin
+}
+\date{Mayo 2026}
+
+\begin{document}
+
+\maketitle
+
+% ==========================================
+% SECCIONES DEL INFORME
+
+% ==========================================
+
+\section{Introducción y objetivos}
+\input{introduccion_objetivos.tex}
+
+\section{Material disponible}
+\input{materiales_disponibles.tex}
+
+\section{Estudio analítico preliminar y criterios de diseño}
+\input{estudio_preliminar.tex}
+
+\section{Montaje y verificación del rectificador síncrono}
+\input{montaje_verificacion.tex}
+
+\section{Etapa de filtrado}
+\input{filtrado.tex}
+
+\section{Simulación en PSpice}
+\input{simulacion_pspice.tex}
+
+\section{Validación experimental y resultados}
+\input{validacion_experimental.tex}
+
+\section{Conclusiones}
+\input{conclusiones.tex}
+
+\bibliographystyle{IEEEtran}
+\bibliography{referencias}
+
+\end{document}

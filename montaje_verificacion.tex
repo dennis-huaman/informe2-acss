@@ -1,0 +1,95 @@
+\subsection{Emulación del sensor LVDT}
+La emulación del LVDT se planteó a partir de dos señales senoidales de la misma frecuencia, \SI{10}{\kilo\hertz}. La primera señal corresponde a la excitación o referencia del sistema y se mantuvo fija en \SI{10}{\volt_{pp}} con desfase de $0^\circ$. La segunda señal representa la salida del sensor y se definió como una senoidal centrada en cero con un valor nominal de \SI{8}{\volt_{pp}}. A diferencia de la señal de referencia, esta segunda señal sí se modificó durante el ensayo, por lo que la variable utilizada para emular el desplazamiento fue $V_{pp,\text{sensor}}$ (ambas señales obtenidas mediante un generador de señales de dos canales).
+
+La relación de fase entre ambas señales se fijó en dos casos: $0^\circ$ y $180^\circ$. Cuando la señal del sensor está en fase con la referencia, el rectificador síncrono entrega una salida rectificada positiva y, tras el filtrado con el TL081, se obtuvo un nivel de continua positivo. Cuando la señal del sensor se encuentraba en contrafase, la polaridad de la salida cambia y el nivel filtrado pasa a ser negativo. De este modo, la fase relativa reproducía la información de signo del desplazamiento, mientras que la amplitud de la señal emulada reproduce la magnitud asociada a dicho desplazamiento.
+
+El criterio de simulación no consistió en variar la excitación, que permaneció constante durante todas las pruebas, sino en modificar únicamente $V_{pp,\text{sensor}}$ y la fase. Así, al reducir la amplitud de la señal que emula el sensor, disminuye también el valor absoluto de la tensión continua obtenida a la salida del filtro; de forma análoga, para un mismo desfase, la magnitud de la salida filtrada queda determinada por el valor de $V_{pp,\text{sensor}}$. Esta metodología permitió comprobar que el sistema no solo distingue correctamente entre fase y contrafase, sino que también traduce la amplitud de la señal del sensor en un nivel de salida proporcional en valor absoluto.
+
+En la siguiente figura se muestra la configuración hecha en el generador de señales para emular el sensor LVDT y la señal de referencia.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figs/8vpp.png}
+    \caption{Configuración del generador de señales para emular el sensor LVDT}
+    \label{fig:8vpp}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figs/10vpp.png}
+    \caption{Configuración del generador de señales para emular la señal de referencia}
+    \label{fig:10vpp}
+\end{figure}
+
+\subsection{Generación de las señales de entrada al rectificador}
+Para la etapa de rectificación se necesitaban dos versiones de la señal del sensor: una señal directa y otra invertida \SI{180}{\degree}. La primera se obtuvo mediante un TL081 configurado como seguidor de tensión y alimentado con $+\SI{10}{\volt}$ y $-\SI{10}{\volt}$. En esta configuración, la salida se realimenta directamente a la entrada inversora, por lo que la ganancia en lazo cerrado es unitaria. El objetivo de esta etapa no fue amplificar la señal, sino aislar el generador respecto de la etapa de conmutación y disponer de una salida de baja impedancia que preservara la amplitud y la fase de la señal emulada del sensor.
+
+La salida del seguidor, identificada como OUT3, se aplicó a continuación a un segundo TL081 configurado como amplificador inversor. En esta etapa se emplearon dos resistencias iguales, $R4 = R5 = \SI{4.7}{\kilo\ohm}$, de modo que la ganancia resultante fue:
+
+$$A_v = -\frac{R5}{R4} = -1$$
+
+Por tanto, la señal de salida OUT4 mantiene prácticamente la misma amplitud que OUT3, pero con inversión de fase. De esta forma se generaron las dos ramas analógicas necesarias para la rectificación síncrona: una rama en fase y otra en contrafase (la imagen del esquemático fue presentada en \ref{fig:opamp_inversor}).
+
+Esta disposición resulta necesaria porque el conmutador analógico no rectifica por sí mismo, sino que selecciona una de las dos versiones de la señal en función del sincronismo generado por el comparador. Cuando la lógica de control conmuta hacia la rama directa, a la salida se obtiene la señal sin invertir; cuando conmuta hacia la rama inversa, se selecciona la versión desfasada \SI{180}{\degree}. Así, la combinación del seguidor y del amplificador inversor constituye la base analógica del proceso de rectificación controlada.
+
+Las Figuras \ref{fig:seguidor_fisico} y \ref{fig:inversor_fisico} muestran las dos implementaciones físicas realizadas tanto del seguidor como del amplificador inversor.
+
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figs/seguidor_fisico.png}
+    \caption{Circuito TL081 implementado como seguidor de tensión}
+    \label{fig:seguidor_fisico}
+\end{figure}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figs/inversor_fisico.png}
+    \caption{Circuito TL081 implementado como amplificador inversor de ganancia unitaria}
+    \label{fig:inversor_fisico}
+\end{figure}
+
+
+
+\subsection{Generación del sincronismo}
+La señal de sincronismo se obtuvo mediante un comparador LM311 alimentado con $+\SI{10}{\volt}$ y $-\SI{10}{\volt}$. La señal de referencia del sistema, de \SI{10}{\volt_{pp}} y \SI{10}{\kilo\hertz}, se aplicó a la entrada no inversora del comparador, mientras que la entrada inversora se fijó al potencial de referencia. Con esta configuración, el LM311 actúa como detector de cruce por cero: cada vez que la senoidal cambia de signo, la salida conmuta de estado y se genera una señal cuadrada sincronizada con la excitación.
+
+Debido a que el LM311 dispone de salida de colector abierto, fue necesario añadir la resistencia R1 de \SI{1}{\kilo\ohm} como \textit{pull-up} en la salida OUT1 (tal como se mostró  en la figura \ref{fig:lm311}). Esta resistencia fija el nivel alto de la señal de control y permite obtener una forma de onda apta para gobernar la etapa de conmutación. La utilidad de este bloque es crítica dentro del rectificador síncrono, ya que el instante de conmutación del interruptor analógico depende directamente de la precisión con la que el comparador detecta los cruces por cero de la referencia.
+
+La simulación de este circuito se muestra en la figura \ref{fig:simulacion_comparador}, donde se observa la señal senoidal de referencia (en amarillo) y la señal de sincronismo (en azul) generada por el comparador (debido a que no se tomó una foto de referencia de ambas señales).
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figs/simulacion_comparador.png}
+    \caption{Simulación del circuito de generación de sincronismo con el LM311 (realizado con el software Proteus VSM)}
+    \label{fig:simulacion_comparador}
+\end{figure}
+
+La Figura \ref{fig:comparador_fisico} muestra el circuito empleado para generar la señal de sincronismo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figs/comparador_fisico.png}
+    \caption{LM311 configurado para generar la señal de sincronismo a partir de la referencia senoidal.}
+    \label{fig:comparador_fisico}
+\end{figure}
+
+\subsection{Rectificación controlada por conmutadores}
+
+La rectificación controlada se implementó mediante el interruptor analógico ADG419, que actúa como elemento de conmutación entre las dos versiones de la señal del sensor obtenidas en la etapa anterior. En el circuito empleado, la rama directa OUT3 se aplicó al terminal S2 del conmutador, mientras que la rama invertida OUT4 se conectó al terminal S1. La salida de esta etapa se tomó en el terminal D, identificada como OUT5, y la señal de control se aplicó a la entrada IN a partir del sincronismo generado por el comparador LM311.
+
+El ADG419 se alimentó con VDD = +10 V, VSS = -10 V y una alimentación lógica VL = +5 V. Con esta configuración, el conmutador puede procesar señales analógicas bipolares en sus terminales de entrada y, al mismo tiempo, ser gobernado por una señal lógica de baja tensión. Su función no consiste en rectificar por caída de diodo, sino en seleccionar de forma sincronizada la rama directa o la rama invertida de la señal del sensor según el estado lógico de la señal de control.
+
+A continuación, en la figura \ref{fig:rectificador_fisico} se muestra la implementación física del circuito de conmutación con el ADG419..
+
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1\textwidth]{figs/rectificador_fisico.png}
+    \caption{Rectificador síncrono implementado con el conmutador analógico ADG419.}
+    \label{fig:rectificador_fisico}
+\end{figure}
